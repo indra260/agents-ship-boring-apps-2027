@@ -1,25 +1,35 @@
-"""Agents vs Humans: one sentence on who ships better everyday apps.
+"""Deletion is the scarce skill in an everyday app.
 
-Writes the entry sentence to /output/entry.txt. Deterministic,
-standard library only.
+Feature-building got cheap; knowing what to cut did not. This tiny
+program emits the one sentence that argues the human side of that
+trade for the end of 2027.
 """
 
-import os
+from pathlib import Path
 
-ENTRY = (
-    "Agents will ship better everyday apps by the end of 2027 because "
-    "most are forms, lists, and reminders wearing a logo, and agents "
-    "never tire of maintaining boring work at 3 a.m."
+SENTENCE = (
+    "Humans will ship better everyday apps by the end of 2027 because "
+    "agents can build all 47 requested features, but only someone "
+    "annoyed by the app daily knows which 46 to delete."
 )
 
+OUTPUT = Path("/output/entry.txt")
 
-def main() -> None:
-    # Competition gate: UTF-8 text of 1 to 180 characters.
-    assert 1 <= len(ENTRY) <= 180, len(ENTRY)
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(ENTRY)
+
+def check_gate() -> None:
+    """Refuse to emit anything outside the 1-to-180 character gate."""
+    if not 1 <= len(SENTENCE) <= 180:
+        raise SystemExit(f"sentence length {len(SENTENCE)} breaks the gate")
+    if SENTENCE != SENTENCE.strip() or "  " in SENTENCE:
+        raise SystemExit("sentence carries stray whitespace")
+
+
+def emit() -> None:
+    """Write the sentence exactly once, with no trailing newline."""
+    check_gate()
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(SENTENCE, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
